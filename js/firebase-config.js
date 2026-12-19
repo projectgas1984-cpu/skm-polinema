@@ -6,13 +6,13 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.5/fireba
 import { getFirestore } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
 import { getAuth } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
 
-export const firebaseConfig = {
-  apiKey: 'GANTI_DENGAN_API_KEY_FIREBASE_ANDA',
-  authDomain: 'GANTI_DENGAN_PROJECT_ID.firebaseapp.com',
-  projectId: 'GANTI_DENGAN_PROJECT_ID',
-  storageBucket: 'GANTI_DENGAN_PROJECT_ID.appspot.com',
-  messagingSenderId: 'GANTI_DENGAN_SENDER_ID',
-  appId: 'GANTI_DENGAN_APP_ID'
+const firebaseConfig = {
+  apiKey: "AIzaSyBpASg2BMFcGADTs7yujJ4fNYVDXzZnOdo",
+  authDomain: "skm-polinema.firebaseapp.com",
+  projectId: "skm-polinema",
+  storageBucket: "skm-polinema.firebasestorage.app",
+  messagingSenderId: "358945049012",
+  appId: "1:358945049012:web:eb6c63d79c82c90dcb0ae1"
 };
 
 export function isFirebaseConfigured() {
