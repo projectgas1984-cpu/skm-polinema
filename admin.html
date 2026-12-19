@@ -230,12 +230,12 @@
           </div>
         </section>
 
-        <!-- TAB 2: KELOLA SURVEI -->
+        <!-- TAB 2: KELOLA SURVEI (CRUD LENGKAP + BUKA/TUTUP + KELOLA SOAL) -->
         <section id="admin-tab-surveys" class="admin-tab hidden space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 class="text-base font-bold text-polinema-navy">Daftar Survei & Pengaturan Instrumen</h2>
-              <p class="text-xs text-slate-500">Gunakan template 9 unsur PermenPAN-RB No. 14/2017, atur mode tampilan & gaya skala.</p>
+              <h2 class="text-base font-bold text-polinema-navy">Kelola Survei, Status & Bank Soal</h2>
+              <p class="text-xs text-slate-500">Pilih dari 5 jenis template survei, edit/hapus survei, buka/tutup akses, serta tambah/edit/hapus soal.</p>
             </div>
             <button id="btn-open-new-survey" type="button" class="btn-tactile inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-polinema-cyan text-white text-xs sm:text-sm font-bold">
               <i data-lucide="plus" class="w-4 h-4"></i>
@@ -245,31 +245,43 @@
           <div id="admin-surveys-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         </section>
 
-        <!-- TAB 3: LINK PUBLIK & PRIVAT -->
+        <!-- TAB 3: LINK PUBLIK & PRIVAT + KIRIM WA & EMAIL -->
         <section id="admin-tab-tokens" class="admin-tab hidden space-y-6">
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <!-- Form Buat Link Privat + Kontak WA/Email -->
             <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
               <h2 class="text-sm font-bold text-polinema-navy flex items-center gap-2">
-                <i data-lucide="key-round" class="w-4 h-4 text-polinema-cyan"></i>
-                Buat Link Privat Sekali Pakai
+                <i data-lucide="send" class="w-4 h-4 text-polinema-cyan"></i>
+                Generate Link Privat & Kirim WA / Email
               </h2>
-              <p class="text-xs text-slate-500 mt-1 mb-4">1 link unik untuk 1 surveyor. Otomatis terkunci setelah jawaban terkirim.</p>
-              <div class="space-y-3">
+              <p class="text-xs text-slate-500 mt-1 mb-4">1 link unik = 1 surveyor (otomatis terkunci setelah diisi). Setelah dibuat, pesan undangan WhatsApp & Email langsung terbuka siap kirim.</p>
+              <form id="form-create-token" class="space-y-3">
                 <div>
-                  <label class="block text-xs font-semibold text-slate-700 mb-1">Pilih Survei</label>
-                  <select id="token-survey-select" class="input-glow w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"></select>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Pilih Survei *</label>
+                  <select id="token-survey-select" class="input-glow w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white" required></select>
                 </div>
                 <div>
-                  <label class="block text-xs font-semibold text-slate-700 mb-1">Label Penerima / Surveyor</label>
-                  <input id="token-label-input" type="text" placeholder="Contoh: Undangan Mahasiswa - BAAK #01" class="input-glow w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" />
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Nama / Label Penerima *</label>
+                  <input id="token-label-input" type="text" placeholder="Contoh: Budi Santoso - Mahasiswa TI" class="input-glow w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" required />
                 </div>
-                <button id="btn-create-token" type="button" class="btn-tactile w-full py-2.5 rounded-xl bg-polinema-cyan text-white text-sm font-bold flex items-center justify-center gap-2">
-                  <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                  <span>Generate Link Privat</span>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor WhatsApp</label>
+                    <input id="token-phone-input" type="tel" placeholder="081234567890" class="input-glow w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Alamat Email</label>
+                    <input id="token-email-input" type="email" placeholder="nama@polinema.ac.id" class="input-glow w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" />
+                  </div>
+                </div>
+                <button id="btn-create-token" type="submit" class="btn-tactile w-full py-2.5 rounded-xl bg-polinema-cyan text-white text-sm font-bold flex items-center justify-center gap-2">
+                  <i data-lucide="key-round" class="w-4 h-4"></i>
+                  <span>Generate Link & Siapkan Pengiriman</span>
                 </button>
-              </div>
+              </form>
             </div>
 
+            <!-- QR Code Link Publik -->
             <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
               <div>
                 <h2 class="text-sm font-bold text-polinema-navy flex items-center gap-2">
@@ -289,18 +301,25 @@
             </div>
           </div>
 
+          <!-- Info Penting Ekosistem Gratis -->
+          <div class="bg-cyan-50/70 border border-cyan-200 rounded-2xl p-4 text-xs text-slate-700 flex items-start gap-2.5">
+            <i data-lucide="info" class="w-4 h-4 text-polinema-cyan shrink-0 mt-0.5"></i>
+            <p><strong>Catatan Pengiriman Gratis:</strong> Karena aplikasi berjalan statis di GitHub Pages + Firebase Spark (tanpa server berbayar), pengiriman dilakukan lewat tombol langsung <strong>WhatsApp (`wa.me`)</strong> dan <strong>Email (`mailto:`)</strong> yang langsung mengisi pesan undangan beserta link uniknya secara otomatis.</p>
+          </div>
+
+          <!-- Tabel Daftar Token Privat -->
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="p-4 sm:p-5 border-b border-slate-100">
-              <h3 class="text-sm font-bold text-polinema-navy">Daftar Token Undangan Link Privat</h3>
+              <h3 class="text-sm font-bold text-polinema-navy">Daftar Undangan Link Privat</h3>
             </div>
             <div class="overflow-x-auto">
               <table class="w-full text-left text-xs sm:text-sm">
                 <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
                   <tr>
-                    <th class="py-3 px-4 font-semibold">Label Surveyor</th>
+                    <th class="py-3 px-4 font-semibold">Penerima & Kontak</th>
                     <th class="py-3 px-4 font-semibold">Token</th>
                     <th class="py-3 px-4 font-semibold">Status</th>
-                    <th class="py-3 px-4 font-semibold text-right">Aksi</th>
+                    <th class="py-3 px-4 font-semibold text-right">Kirim / Aksi</th>
                   </tr>
                 </thead>
                 <tbody id="table-tokens-body" class="divide-y divide-slate-100"></tbody>
@@ -378,50 +397,164 @@
     </div>
   </div>
 
-  <!-- MODAL: TAMBAH SURVEI -->
-  <div id="modal-new-survey" class="fixed inset-0 z-50 bg-slate-900/50 hidden items-center justify-center p-4 no-print">
-    <div class="bg-white rounded-3xl max-w-lg w-full shadow-xl border border-slate-200 modal-animate">
+  <!-- MODAL: TAMBAH / EDIT SURVEI -->
+  <div id="modal-survey-form" class="fixed inset-0 z-50 bg-slate-900/50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-lg w-full shadow-xl border border-slate-200 max-h-[90vh] flex flex-col modal-animate">
       <div class="p-5 border-b border-slate-100 flex items-center justify-between">
-        <h3 class="text-base font-bold text-polinema-navy">Buat Survei Baru (9 Unsur PermenPAN-RB)</h3>
-        <button type="button" data-close="modal-new-survey" class="p-1.5 rounded-xl hover:bg-slate-100 text-slate-500">
+        <h3 id="modal-survey-title" class="text-base font-bold text-polinema-navy">Buat Survei Baru</h3>
+        <button type="button" data-close="modal-survey-form" class="p-1.5 rounded-xl hover:bg-slate-100 text-slate-500">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <form id="form-new-survey" class="p-5 space-y-4">
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Unit / OPD</label>
-          <select id="ns-unit" class="input-glow w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white" required></select>
+      <form id="form-survey" class="p-5 space-y-4 overflow-y-auto">
+        <input id="sf-id" type="hidden" />
+        <div id="sf-template-wrap">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Pilih Jenis / Template Survei *</label>
+          <select id="sf-template" class="input-glow w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"></select>
+          <p id="sf-template-desc" class="text-[11px] text-slate-500 mt-1"></p>
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Judul Survei</label>
-          <input id="ns-title" type="text" placeholder="Contoh: SKM Layanan Laboratorium Terpadu" class="input-glow w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" required />
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Unit / OPD *</label>
+          <select id="sf-unit" class="input-glow w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white" required></select>
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Layanan / Deskripsi Singkat</label>
-          <input id="ns-desc" type="text" placeholder="Evaluasi layanan praktikum dan teknisi" class="input-glow w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" required />
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Judul Survei *</label>
+          <input id="sf-title" type="text" placeholder="Contoh: SKM Layanan Laboratorium Terpadu" class="input-glow w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" required />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Layanan / Deskripsi Singkat *</label>
+          <input id="sf-desc" type="text" placeholder="Evaluasi layanan praktikum dan teknisi" class="input-glow w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" required />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Mode Tampilan</label>
-            <select id="ns-layout" class="input-glow w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+            <select id="sf-layout" class="input-glow w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
               <option value="single">1 Halaman Ringkas</option>
               <option value="stepper">Multi-Halaman (Stepper)</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Gaya Skala (1–4)</label>
-            <select id="ns-scale" class="input-glow w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Gaya Skala Default</label>
+            <select id="sf-scale" class="input-glow w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
               <option value="star">Ikon Bintang</option>
               <option value="number">Angka Likert 1–4</option>
               <option value="emoji">Ikon Ekspresi</option>
             </select>
           </div>
         </div>
-        <div class="pt-2 flex justify-end gap-2">
-          <button type="button" data-close="modal-new-survey" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600">Batal</button>
+        <div class="flex items-center justify-between gap-4 pt-1">
+          <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+            <input id="sf-suggestion" type="checkbox" checked class="w-4 h-4 accent-polinema-cyan rounded" />
+            <span>Tampilkan Kotak Saran</span>
+          </label>
+          <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+            <input id="sf-active" type="checkbox" checked class="w-4 h-4 accent-emerald-600 rounded" />
+            <span>Status Survei Dibuka</span>
+          </label>
+        </div>
+        <div class="pt-2 flex justify-end gap-2 border-t border-slate-100">
+          <button type="button" data-close="modal-survey-form" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600">Batal</button>
           <button type="submit" class="btn-tactile px-5 py-2 rounded-xl bg-polinema-cyan text-white text-xs font-bold">Simpan Survei</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- MODAL: KELOLA SOAL (TAMBAH / EDIT / HAPUS SOAL) -->
+  <div id="modal-questions" class="fixed inset-0 z-50 bg-slate-900/50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-2xl w-full shadow-xl border border-slate-200 max-h-[92vh] flex flex-col modal-animate">
+      <div class="p-5 border-b border-slate-100 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <h3 class="text-base font-bold text-polinema-navy">Kelola Soal & Pertanyaan</h3>
+          <p id="mq-survey-title" class="text-xs text-slate-500 truncate"></p>
+        </div>
+        <button type="button" data-close="modal-questions" class="p-1.5 rounded-xl hover:bg-slate-100 text-slate-500 shrink-0">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-5 flex-1">
+        <!-- Form Tambah / Edit Soal -->
+        <form id="form-question-item" class="bg-slate-50 rounded-2xl border border-slate-200 p-4 space-y-3">
+          <input id="qf-index" type="hidden" value="-1" />
+          <div class="flex items-center justify-between">
+            <p id="qf-heading" class="text-xs font-bold text-polinema-navy uppercase tracking-wide">Tambah Soal Baru</p>
+            <button id="qf-cancel-edit" type="button" class="hidden text-[11px] font-semibold text-rose-600 hover:underline">Batal Edit</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Kode *</label>
+              <input id="qf-code" type="text" placeholder="U10 / Q1" class="input-glow w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white uppercase" required />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Unsur / Kategori *</label>
+              <input id="qf-element" type="text" placeholder="Contoh: Kebersihan Ruang Tunggu" class="input-glow w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white" required />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Teks Pertanyaan *</label>
+            <textarea id="qf-text" rows="2" placeholder="Tuliskan pertanyaan yang jelas dan mudah dipahami responden..." class="input-glow w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white" required></textarea>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Gaya Skala Soal Ini</label>
+              <select id="qf-scale" class="input-glow w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white">
+                <option value="">Ikuti Default Survei</option>
+                <option value="star">Ikon Bintang (1–4)</option>
+                <option value="number">Angka Likert (1–4)</option>
+                <option value="emoji">Ikon Ekspresi (1–4)</option>
+              </select>
+            </div>
+            <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer pt-4">
+              <input id="qf-required" type="checkbox" checked class="w-4 h-4 accent-polinema-cyan rounded" />
+              <span>Wajib Diisi</span>
+            </label>
+          </div>
+          <div class="flex justify-end">
+            <button id="qf-submit-btn" type="submit" class="btn-tactile px-4 py-2 rounded-xl bg-polinema-cyan text-white text-xs font-bold">+ Tambah Soal</button>
+          </div>
+        </form>
+
+        <!-- Daftar Soal Aktif -->
+        <div class="space-y-2.5">
+          <p class="text-xs font-bold text-slate-600">Daftar Soal (<span id="mq-count">0</span>)</p>
+          <div id="mq-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <div class="p-4 border-t border-slate-100 flex justify-between items-center">
+        <p class="text-[11px] text-slate-500">Perubahan soal otomatis tersimpan ke Firestore.</p>
+        <button type="button" data-close="modal-questions" class="btn-tactile px-4 py-2 rounded-xl bg-polinema-navy text-white text-xs font-bold">Selesai</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: KIRIM LINK PRIVAT (WA & EMAIL) -->
+  <div id="modal-share-token" class="fixed inset-0 z-50 bg-slate-900/50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-xl border border-slate-200 modal-animate">
+      <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-base font-bold text-polinema-navy">Link Privat Siap Dikirim!</h3>
+        <button type="button" data-close="modal-share-token" class="p-1.5 rounded-xl hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <p class="text-xs text-slate-600">Undangan untuk <strong id="st-label" class="text-polinema-navy"></strong> berhasil dibuat. Klik salah satu tombol di bawah untuk langsung mengirim pesan undangan:</p>
+        <div class="flex items-center gap-2">
+          <input id="st-link-input" type="text" readonly class="flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono text-slate-700" />
+          <button id="st-copy-btn" type="button" class="btn-tactile px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-polinema-navy">Salin</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <a id="st-wa-link" href="#" target="_blank" rel="noopener" class="btn-tactile py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-2">
+            <i data-lucide="message-circle" class="w-4 h-4"></i>
+            <span>Kirim WhatsApp</span>
+          </a>
+          <a id="st-email-link" href="#" class="btn-tactile py-3 px-4 rounded-xl bg-polinema-navy hover:bg-polinema-navyLight text-white text-xs font-bold flex items-center justify-center gap-2">
+            <i data-lucide="mail" class="w-4 h-4"></i>
+            <span>Kirim Email</span>
+          </a>
+        </div>
+      </div>
     </div>
   </div>
 
