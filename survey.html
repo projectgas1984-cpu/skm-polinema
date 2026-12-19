@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pengisian Survei SKM — Politeknik Negeri Malang</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="./css/styles.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            polinema: {
+              navy: '#12184C',
+              navyLight: '#1E276B',
+              cyan: '#008DA9',
+              cyanDark: '#00728A',
+              amber: '#F59E0B',
+              bg: '#F4F7FB'
+            }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="min-h-screen flex flex-col bg-polinema-bg">
+  <!-- Toast Notification -->
+  <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-3xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <a href="index.html" class="btn-tactile inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:border-polinema-cyan hover:text-polinema-cyan bg-white">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        <span>Portal</span>
+      </a>
+      <div class="text-center flex-1 min-w-0">
+        <p id="survey-header-unit" class="text-[11px] font-semibold text-polinema-cyan uppercase tracking-wide truncate">SKM Polinema</p>
+        <p id="survey-header-title" class="text-xs sm:text-sm font-bold text-polinema-navy truncate">Memuat Survei...</p>
+      </div>
+      <button id="btn-reset-form" type="button" class="text-xs font-semibold text-slate-500 hover:text-rose-600 px-2 py-1.5 rounded-lg transition-colors">
+        Reset
+      </button>
+    </div>
+    <div id="survey-progress-wrap" class="w-full bg-slate-100 h-1.5 hidden">
+      <div id="survey-progress-bar" class="bg-polinema-cyan h-full transition-all duration-300 ease-out" style="width: 33%"></div>
+    </div>
+  </header>
+
+  <main class="max-w-3xl w-full mx-auto px-4 py-6 flex-1">
+    <!-- Loading State -->
+    <div id="survey-loading" class="space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+        <div class="skeleton h-5 w-40"></div>
+        <div class="skeleton h-10 w-full"></div>
+        <div class="skeleton h-10 w-full"></div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+        <div class="skeleton h-4 w-24"></div>
+        <div class="skeleton h-6 w-4/5"></div>
+        <div class="skeleton h-14 w-full"></div>
+      </div>
+    </div>
+
+    <!-- State Diblokir / Token Terpakai / Nonaktif -->
+    <div id="survey-blocked" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-8 text-center reveal">
+      <div class="w-16 h-16 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-4">
+        <i data-lucide="lock" class="w-8 h-8"></i>
+      </div>
+      <h1 id="blocked-title" class="text-xl font-bold text-polinema-navy">Tautan Tidak Dapat Digunakan</h1>
+      <p id="blocked-desc" class="text-sm text-slate-600 mt-2 max-w-md mx-auto"></p>
+      <a href="index.html" class="btn-tactile mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-polinema-navy text-white text-sm font-semibold">
+        <i data-lucide="home" class="w-4 h-4"></i>
+        <span>Kembali ke Portal SKM</span>
+      </a>
+    </div>
+
+    <!-- State Sukses (Animated SVG Checkmark, Tanpa Confetti) -->
+    <div id="survey-success" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-8 text-center reveal">
+      <div class="mx-auto w-20 h-20 mb-4 flex items-center justify-center">
+        <svg class="w-20 h-20" viewBox="0 0 52 52">
+          <circle class="success-circle" cx="26" cy="26" r="24" fill="none" stroke="#10B981" stroke-width="3.2" />
+          <path class="success-check" fill="none" stroke="#10B981" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" d="M14 27l8 8 16-16" />
+        </svg>
+      </div>
+      <h1 class="text-2xl font-extrabold text-polinema-navy">Terima Kasih!</h1>
+      <p class="text-sm text-slate-600 mt-2 max-w-md mx-auto">
+        Jawaban survei Anda telah berhasil disimpan dan langsung masuk ke perhitungan Indeks Kepuasan Masyarakat (IKM) Politeknik Negeri Malang.
+      </p>
+      <div id="success-private-note" class="hidden mt-4 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-medium">
+        <i data-lucide="shield-check" class="w-4 h-4"></i>
+        <span>Link undangan privat ini sekarang otomatis dinonaktifkan agar tidak dapat dipakai ulang.</span>
+      </div>
+      <div class="mt-7 flex justify-center">
+        <a href="index.html" class="btn-tactile px-6 py-2.5 rounded-xl bg-polinema-cyan hover:bg-polinema-cyanDark text-white text-sm font-semibold">
+          Kembali ke Portal SKM
+        </a>
+      </div>
+    </div>
+
+    <!-- Form Survei Utama -->
+    <div id="survey-main" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="badge-source" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-cyan-50 text-polinema-cyan border border-cyan-200"></span>
+          <span id="badge-layout" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700"></span>
+        </div>
+        <span class="text-[11px] font-medium text-slate-500">PermenPAN-RB No. 14/2017</span>
+      </div>
+
+      <div id="stepper-info" class="hidden flex items-center justify-between px-1">
+        <p id="stepper-label" class="text-xs font-bold text-polinema-navy uppercase tracking-wider"></p>
+        <div id="stepper-dots" class="flex items-center gap-1.5"></div>
+      </div>
+
+      <div id="survey-body" class="space-y-4"></div>
+
+      <div class="flex items-center justify-between gap-3 pt-2 pb-10">
+        <button id="btn-prev" type="button" class="btn-tactile hidden items-center gap-2 px-5 py-3 rounded-xl border border-slate-300 bg-white text-slate-700 font-semibold text-sm min-h-[48px]">
+          <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          <span>Sebelumnya</span>
+        </button>
+        <div class="flex-1"></div>
+        <button id="btn-next" type="button" class="btn-tactile hidden items-center gap-2 px-6 py-3 rounded-xl bg-polinema-cyan hover:bg-polinema-cyanDark text-white font-semibold text-sm min-h-[48px]">
+          <span>Selanjutnya</span>
+          <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </button>
+        <button id="btn-submit" type="button" class="btn-tactile inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-polinema-navy hover:bg-polinema-navyLight text-white font-semibold text-sm min-h-[48px] min-w-[160px]">
+          <i data-lucide="send" class="w-4 h-4"></i>
+          <span>Kirim Survei</span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="./js/survey.js"></script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal SKM — Politeknik Negeri Malang</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="./css/styles.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            polinema: {
+              navy: '#12184C',
+              navyLight: '#1E276B',
+              cyan: '#008DA9',
+              cyanDark: '#00728A',
+              amber: '#F59E0B',
+              bg: '#F4F7FB'
+            }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="min-h-screen flex flex-col bg-polinema-bg">
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-polinema-navy text-white flex items-center justify-center font-extrabold text-sm shadow-sm shrink-0">
+          PLM
+        </div>
+        <div class="min-w-0">
+          <p class="font-bold text-polinema-navy text-sm sm:text-base leading-tight truncate">SKM Politeknik Negeri Malang</p>
+          <p class="text-[11px] sm:text-xs text-slate-500 truncate">Portal Survei Kepuasan Masyarakat Multi-Unit</p>
+        </div>
+      </div>
+      <a href="login.html" class="btn-tactile inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-polinema-navy hover:border-polinema-cyan hover:text-polinema-cyan bg-white shrink-0">
+        <i data-lucide="shield-check" class="w-4 h-4"></i>
+        <span>Masuk Admin</span>
+      </a>
+    </div>
+  </header>
+
+  <section class="bg-gradient-to-br from-polinema-navy via-polinema-navyLight to-[#0c4a6e] text-white py-10 sm:py-12 px-4">
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div class="max-w-2xl reveal">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-medium text-cyan-200 mb-3">
+          <i data-lucide="award" class="w-3.5 h-3.5 text-polinema-amber"></i>
+          Mengacu PermenPAN-RB No. 14 Tahun 2017 (9 Unsur Pelayanan)
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug">
+          Suara Anda Menentukan Mutu Layanan Polinema
+        </h1>
+        <p class="text-slate-200 text-sm sm:text-base mt-2">
+          Pilih unit dan jenis layanan yang telah Anda terima. Pengisian berlangsung singkat, ramah HP/tablet, dan tanpa perlu login.
+        </p>
+      </div>
+      <div class="bg-white/10 backdrop-blur border border-white/15 rounded-2xl p-4 sm:p-5 min-w-[220px] reveal reveal-delay-2">
+        <p class="text-xs text-cyan-200 font-medium">Ringkasan Portal</p>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="stat-units" class="text-3xl font-extrabold">0</span>
+          <span class="text-xs text-slate-200">Unit Aktif</span>
+        </div>
+        <div class="mt-1 flex items-center gap-2 text-xs text-slate-200">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="stat-surveys">Memuat layanan...</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 flex-1">
+    <div id="portal-alert" class="hidden mb-5 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs sm:text-sm"></div>
+
+    <!-- Filter & Pencarian -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm mb-6 flex flex-col sm:flex-row gap-3 reveal reveal-delay-1">
+      <div class="relative flex-1">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+        <input id="portal-search" type="text" placeholder="Cari nama unit atau jenis layanan..." class="input-glow w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm" />
+      </div>
+      <select id="portal-unit-filter" class="input-glow px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white min-w-[220px]">
+        <option value="all">Semua Unit / OPD</option>
+      </select>
+    </div>
+
+    <!-- Skeleton Shimmer Loading -->
+    <div id="portal-skeleton" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+        <div class="skeleton h-4 w-32"></div>
+        <div class="skeleton h-6 w-3/4"></div>
+        <div class="skeleton h-4 w-full"></div>
+        <div class="skeleton h-10 w-full mt-2"></div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+        <div class="skeleton h-4 w-32"></div>
+        <div class="skeleton h-6 w-2/3"></div>
+        <div class="skeleton h-4 w-full"></div>
+        <div class="skeleton h-10 w-full mt-2"></div>
+      </div>
+    </div>
+
+    <!-- Grid Kartu Layanan -->
+    <div id="portal-cards" class="hidden grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-5 px-4 mt-10">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p>© 2026 Politeknik Negeri Malang — Portal Survei Kepuasan Masyarakat (SKM)</p>
+      <p>Berpedoman pada PermenPAN-RB Nomor 14 Tahun 2017</p>
+    </div>
+  </footer>
+
+  <script type="module" src="./js/portal.js"></script>
+</body>
+</html>

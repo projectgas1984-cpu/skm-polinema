@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Admin — SKM Politeknik Negeri Malang</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link rel="stylesheet" href="./css/styles.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            polinema: {
+              navy: '#12184C',
+              navyLight: '#1E276B',
+              cyan: '#008DA9',
+              cyanDark: '#00728A',
+              amber: '#F59E0B',
+              bg: '#F4F7FB'
+            }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="min-h-screen bg-polinema-bg">
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
+
+  <!-- Loading Auth Gate -->
+  <div id="auth-loading" class="fixed inset-0 bg-polinema-bg z-50 flex flex-col items-center justify-center gap-3">
+    <div class="w-10 h-10 rounded-2xl bg-polinema-navy text-white flex items-center justify-center font-extrabold text-sm animate-pulse">SKM</div>
+    <p class="text-xs font-semibold text-slate-500">Memverifikasi sesi admin...</p>
+  </div>
+
+  <div id="admin-shell" class="hidden min-h-screen flex">
+    <!-- Backdrop Mobile Drawer -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/50 z-40 hidden lg:hidden"></div>
+
+    <!-- Sidebar Kiri -->
+    <aside id="admin-sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-polinema-navy text-white flex flex-col transition-transform duration-300 -translate-x-full lg:translate-x-0 shrink-0 no-print">
+      <div class="h-16 px-5 flex items-center justify-between border-b border-white/10">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-polinema-cyan text-white flex items-center justify-center font-extrabold text-xs shrink-0">SKM</div>
+          <div class="min-w-0">
+            <p class="font-bold text-sm leading-tight truncate">SKM Polinema</p>
+            <p id="sidebar-role-badge" class="text-[11px] text-cyan-300 truncate">Admin</p>
+          </div>
+        </div>
+        <button id="btn-close-sidebar" type="button" class="lg:hidden p-1.5 rounded-lg hover:bg-white/10 text-slate-300">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+        <button type="button" data-tab="overview" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all bg-polinema-cyan text-white shadow-sm">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          <span>Beranda & Analitik</span>
+        </button>
+        <button type="button" data-tab="surveys" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-300 hover:bg-white/10 hover:text-white">
+          <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+          <span>Kelola Survei</span>
+        </button>
+        <button type="button" data-tab="tokens" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-300 hover:bg-white/10 hover:text-white">
+          <i data-lucide="link-2" class="w-4 h-4"></i>
+          <span>Link Publik & Privat</span>
+        </button>
+        <button type="button" data-tab="responses" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-300 hover:bg-white/10 hover:text-white">
+          <i data-lucide="users" class="w-4 h-4"></i>
+          <span>Detail Responden</span>
+        </button>
+        <button id="menu-units" type="button" data-tab="units" class="admin-nav-btn hidden w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-300 hover:bg-white/10 hover:text-white">
+          <i data-lucide="building-2" class="w-4 h-4"></i>
+          <span>Unit / OPD</span>
+        </button>
+      </nav>
+
+      <div class="p-4 border-t border-white/10 space-y-2">
+        <div class="px-3 pb-2 border-b border-white/10">
+          <p id="sidebar-user-name" class="text-xs font-bold text-white truncate"></p>
+          <p id="sidebar-user-email" class="text-[11px] text-slate-400 truncate"></p>
+        </div>
+        <a href="index.html" target="_blank" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-cyan-200 hover:bg-white/10 transition-colors">
+          <i data-lucide="external-link" class="w-4 h-4"></i>
+          <span>Buka Portal Publik</span>
+        </a>
+        <button id="btn-logout" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-rose-300 hover:bg-rose-500/20 transition-colors">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+          <span>Keluar</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Konten Utama -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="bg-white border-b border-slate-200 h-16 px-4 sm:px-6 flex items-center justify-between gap-3 sticky top-0 z-20 no-print">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="btn-open-sidebar" type="button" class="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div class="min-w-0">
+            <h1 id="admin-page-title" class="text-base sm:text-lg font-extrabold text-polinema-navy truncate">Beranda & Analitik IKM</h1>
+            <p id="admin-unit-subtitle" class="text-xs text-slate-500 truncate">Politeknik Negeri Malang</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <select id="admin-filter-unit" class="hidden sm:block input-glow px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold bg-white">
+            <option value="all">Semua Unit</option>
+          </select>
+          <select id="admin-filter-period" class="input-glow px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold bg-white">
+            <option value="all">Semua Periode</option>
+            <option value="2026-Q4">2026 - Triwulan IV</option>
+            <option value="2026-Q3">2026 - Triwulan III</option>
+            <option value="2026-Q2">2026 - Triwulan II</option>
+            <option value="2026-Q1">2026 - Triwulan I</option>
+          </select>
+        </div>
+      </header>
+
+      <main class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6">
+        <!-- TAB 1: OVERVIEW -->
+        <section id="admin-tab-overview" class="admin-tab space-y-6">
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm card-hover card-print reveal reveal-delay-1">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold text-slate-500">Total Responden</span>
+                <div class="w-9 h-9 rounded-xl bg-cyan-50 text-polinema-cyan flex items-center justify-center">
+                  <i data-lucide="users" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <p id="kpi-total" class="text-2xl sm:text-3xl font-extrabold text-polinema-navy">0</p>
+              <p class="text-[11px] text-emerald-600 font-semibold mt-1">Data Firestore aktif</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm card-hover card-print reveal reveal-delay-2">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold text-slate-500">Nilai Indeks (1–4)</span>
+                <div class="w-9 h-9 rounded-xl bg-indigo-50 text-polinema-navy flex items-center justify-center">
+                  <i data-lucide="gauge" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <p id="kpi-indeks" class="text-2xl sm:text-3xl font-extrabold text-polinema-navy">0.00</p>
+              <p class="text-[11px] text-slate-500 mt-1">Rata-rata tertimbang</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm card-hover card-print reveal reveal-delay-3">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold text-slate-500">Skor IKM (25–100)</span>
+                <div class="w-9 h-9 rounded-xl bg-amber-50 text-polinema-amber flex items-center justify-center">
+                  <i data-lucide="award" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <p id="kpi-ikm" class="text-2xl sm:text-3xl font-extrabold text-polinema-cyan">0.00</p>
+              <p class="text-[11px] text-slate-500 mt-1">Indeks × 25</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm card-hover card-print reveal reveal-delay-4">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold text-slate-500">Mutu Pelayanan</span>
+                <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                  <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <span id="kpi-grade" class="text-2xl sm:text-3xl font-extrabold text-emerald-600">-</span>
+                <span id="kpi-grade-label" class="px-2.5 py-0.5 rounded-full text-xs font-bold border bg-slate-100 text-slate-600">-</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1">PermenPAN-RB 14/2017</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 no-print">
+            <button id="btn-refresh-data" type="button" class="btn-tactile inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:border-polinema-cyan">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              <span>Muat Ulang Data</span>
+            </button>
+            <div class="flex items-center gap-2">
+              <button id="btn-export-csv" type="button" class="btn-tactile inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-polinema-navy hover:border-polinema-cyan">
+                <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i>
+                <span>Ekspor CSV / Excel</span>
+              </button>
+              <button id="btn-print-pdf" type="button" class="btn-tactile inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-polinema-navy text-white text-xs font-bold">
+                <i data-lucide="printer" class="w-4 h-4"></i>
+                <span>Cetak PDF</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm card-print">
+              <h2 class="text-sm font-bold text-polinema-navy">Skor IKM per Unsur Pelayanan (U1–U9)</h2>
+              <p class="text-xs text-slate-500 mb-4">Nilai konversi 25–100 untuk memetakan unsur terkuat dan prioritas perbaikan</p>
+              <div class="h-64 sm:h-72 relative"><canvas id="chart-unsur"></canvas></div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm card-print">
+              <h2 class="text-sm font-bold text-polinema-navy">Tren IKM Triwulanan</h2>
+              <p class="text-xs text-slate-500 mb-4">Pergerakan nilai konversi sepanjang tahun</p>
+              <div class="h-64 sm:h-72 relative"><canvas id="chart-trend"></canvas></div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden card-print">
+            <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
+              <h2 class="text-sm font-bold text-polinema-navy">Rincian Perhitungan NRR & Mutu per Unsur</h2>
+              <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Bobot = 0,111</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs sm:text-sm">
+                <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                  <tr>
+                    <th class="py-3 px-4 font-semibold">Kode</th>
+                    <th class="py-3 px-4 font-semibold">Unsur Pelayanan</th>
+                    <th class="py-3 px-4 font-semibold text-right">NRR (1–4)</th>
+                    <th class="py-3 px-4 font-semibold text-right">Tertimbang</th>
+                    <th class="py-3 px-4 font-semibold text-right">Konversi</th>
+                    <th class="py-3 px-4 font-semibold text-center">Mutu</th>
+                  </tr>
+                </thead>
+                <tbody id="table-unsur-body" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: KELOLA SURVEI -->
+        <section id="admin-tab-surveys" class="admin-tab hidden space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold text-polinema-navy">Daftar Survei & Pengaturan Instrumen</h2>
+              <p class="text-xs text-slate-500">Gunakan template 9 unsur PermenPAN-RB No. 14/2017, atur mode tampilan & gaya skala.</p>
+            </div>
+            <button id="btn-open-new-survey" type="button" class="btn-tactile inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-polinema-cyan text-white text-xs sm:text-sm font-bold">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Tambah Survei</span>
+            </button>
+          </div>
+          <div id="admin-surveys-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- TAB 3: LINK PUBLIK & PRIVAT -->
+        <section id="admin-tab-tokens" class="admin-tab hidden space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+              <h2 class="text-sm font-bold text-polinema-navy flex items-center gap-2">
+                <i data-lucide="key-round" class="w-4 h-4 text-polinema-cyan"></i>
+                Buat Link Privat Sekali Pakai
+              </h2>
+              <p class="text-xs text-slate-500 mt-1 mb-4">1 link unik untuk 1 surveyor. Otomatis terkunci setelah jawaban terkirim.</p>
+              <div class="space-y-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Pilih Survei</label>
+                  <select id="token-survey-select" class="input-glow w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"></select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Label Penerima / Surveyor</label>
+                  <input id="token-label-input" type="text" placeholder="Contoh: Undangan Mahasiswa - BAAK #01" class="input-glow w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" />
+                </div>
+                <button id="btn-create-token" type="button" class="btn-tactile w-full py-2.5 rounded-xl bg-polinema-cyan text-white text-sm font-bold flex items-center justify-center gap-2">
+                  <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                  <span>Generate Link Privat</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+              <div>
+                <h2 class="text-sm font-bold text-polinema-navy flex items-center gap-2">
+                  <i data-lucide="qr-code" class="w-4 h-4 text-polinema-amber"></i>
+                  QR Code & Link Publik
+                </h2>
+                <p class="text-xs text-slate-500 mt-1 mb-3">Siap dicetak di loket layanan atau dibagikan langsung.</p>
+                <select id="qr-survey-select" class="input-glow w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white mb-4"></select>
+              </div>
+              <div class="flex items-center gap-5 flex-wrap">
+                <div id="qr-preview-box" class="p-3 bg-white border border-slate-200 rounded-xl shadow-sm"></div>
+                <div class="flex-1 min-w-[160px] space-y-2">
+                  <input id="public-link-text" type="text" readonly class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-[11px] font-mono text-slate-600" />
+                  <button id="btn-copy-public" type="button" class="btn-tactile w-full px-3.5 py-2 rounded-xl bg-polinema-navy text-white text-xs font-bold">Salin Link Publik</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slate-100">
+              <h3 class="text-sm font-bold text-polinema-navy">Daftar Token Undangan Link Privat</h3>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs sm:text-sm">
+                <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                  <tr>
+                    <th class="py-3 px-4 font-semibold">Label Surveyor</th>
+                    <th class="py-3 px-4 font-semibold">Token</th>
+                    <th class="py-3 px-4 font-semibold">Status</th>
+                    <th class="py-3 px-4 font-semibold text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="table-tokens-body" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: DETAIL RESPONDEN -->
+        <section id="admin-tab-responses" class="admin-tab hidden space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row gap-3">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="resp-search" type="text" placeholder="Cari inisial, kategori, saran, atau label link..." class="input-glow w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 text-sm" />
+            </div>
+            <select id="resp-source-filter" class="input-glow px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+              <option value="all">Semua Sumber Link</option>
+              <option value="public">Link Publik</option>
+              <option value="private">Link Privat</option>
+            </select>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs sm:text-sm">
+                <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                  <tr>
+                    <th class="py-3 px-4 font-semibold">Tanggal</th>
+                    <th class="py-3 px-4 font-semibold">Responden</th>
+                    <th class="py-3 px-4 font-semibold">Unit</th>
+                    <th class="py-3 px-4 font-semibold">Sumber</th>
+                    <th class="py-3 px-4 font-semibold text-right">Rata-rata</th>
+                    <th class="py-3 px-4 font-semibold text-right">Detail</th>
+                  </tr>
+                </thead>
+                <tbody id="table-responses-body" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: UNIT / OPD (SUPER ADMIN) -->
+        <section id="admin-tab-units" class="admin-tab hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold text-polinema-navy">Manajemen Unit / OPD Polinema</h2>
+              <p class="text-xs text-slate-500">Tambahkan unit baru agar dapat memiliki admin dan daftar survei terpisah.</p>
+            </div>
+            <button id="btn-open-new-unit" type="button" class="btn-tactile inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-polinema-navy text-white text-xs font-bold">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Tambah Unit</span>
+            </button>
+          </div>
+          <div id="admin-units-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL: DETAIL RESPONDEN -->
+  <div id="modal-detail" class="fixed inset-0 z-50 bg-slate-900/50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-lg w-full shadow-xl border border-slate-200 max-h-[90vh] flex flex-col modal-animate">
+      <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-polinema-navy">Detail Jawaban Responden</h3>
+          <p id="modal-detail-subtitle" class="text-xs text-slate-500"></p>
+        </div>
+        <button type="button" data-close="modal-detail" class="p-1.5 rounded-xl hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="modal-detail-body" class="p-5 overflow-y-auto space-y-4 text-sm"></div>
+      <div class="p-4 border-t border-slate-100 flex justify-end">
+        <button type="button" data-close="modal-detail" class="btn-tactile px-4 py-2 rounded-xl bg-polinema-navy text-white text-xs font-bold">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: TAMBAH SURVEI -->
+  <div id="modal-new-survey" class="fixed inset-0 z-50 bg-slate-900/50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-lg w-full shadow-xl border border-slate-200 modal-animate">
+      <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-base font-bold text-polinema-navy">Buat Survei Baru (9 Unsur PermenPAN-RB)</h3>
+        <button type="button" data-close="modal-new-survey" class="p-1.5 rounded-xl hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="form-new-survey" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Unit / OPD</label>
+          <select id="ns-unit" class="input-glow w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white" required></select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Judul Survei</label>
+          <input id="ns-title" type="text" placeholder="Contoh: SKM Layanan Laboratorium Terpadu" class="input-glow w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" required />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Layanan / Deskripsi Singkat</label>
+          <input id="ns-desc" type="text" placeholder="Evaluasi layanan praktikum dan teknisi" class="input-glow w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" required />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Mode Tampilan</label>
+            <select id="ns-layout" class="input-glow w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+              <option value="single">1 Halaman Ringkas</option>
+              <option value="stepper">Multi-Halaman (Stepper)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Gaya Skala (1–4)</label>
+            <select id="ns-scale" class="input-glow w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+              <option value="star">Ikon Bintang</option>
+              <option value="number">Angka Likert 1–4</option>
+              <option value="emoji">Ikon Ekspresi</option>
+            </select>
+          </div>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" data-close="modal-new-survey" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600">Batal</button>
+          <button type="submit" class="btn-tactile px-5 py-2 rounded-xl bg-polinema-cyan text-white text-xs font-bold">Simpan Survei</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: TAMBAH UNIT -->
+  <div id="modal-new-unit" class="fixed inset-0 z-50 bg-slate-900/50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-xl border border-slate-200 modal-animate">
+      <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-base font-bold text-polinema-navy">Tambah Unit / OPD Baru</h3>
+        <button type="button" data-close="modal-new-unit" class="p-1.5 rounded-xl hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="form-new-unit" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Kode Unit</label>
+          <input id="nu-code" type="text" placeholder="Contoh: BAAK / UPT-TIK" class="input-glow w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm uppercase" required />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap Unit</label>
+          <input id="nu-name" type="text" placeholder="Contoh: Bagian Akademik & Kemahasiswaan" class="input-glow w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" required />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Deskripsi Singkat</label>
+          <input id="nu-desc" type="text" placeholder="Cakupan layanan unit" class="input-glow w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" />
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" data-close="modal-new-unit" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600">Batal</button>
+          <button type="submit" class="btn-tactile px-5 py-2 rounded-xl bg-polinema-navy text-white text-xs font-bold">Simpan Unit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="./js/admin.js"></script>
+</body>
+</html>
